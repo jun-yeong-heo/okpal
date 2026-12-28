@@ -1,41 +1,32 @@
-#' okpal: OKLAB/OKLCH-Based Perceptual Color Interpolation and
-#' Colorblind-Safe Palette Generation
+#' okpal: OKLAB/OKLCH Perceptual Color Interpolation and Colorblind-Safe
+#' Palettes
 #'
 #' @description
-#' Attempt to provide perceptually uniform color gradients by interpolating
-#' in OKLAB/OKLCH color spaces via the farver package. Includes tools for
-#' colorblind-safe palette generation, adjustment, and checking via
-#' colorspace CVD simulation. Provides scale functions for ggplot2,
-#' pheatmap, and ComplexHeatmap.
+#' Provides perceptually uniform color gradients by interpolating in OKLAB
+#' and OKLCH color spaces via farver, tools for generating and diagnosing
+#' colorblind-safe palettes using CVD simulation from colorspace, and
+#' ready-to-use scales for ggplot2.
 #'
-#' @section Palette generation:
-#' \itemize{
-#'   \item \code{\link{oklab_seq}}: Sequential (OKLAB)
-#'   \item \code{\link{oklab_div}}: Diverging (OKLAB)
-#'   \item \code{\link{oklab_multi}}: Multi-anchor (OKLAB)
-#'   \item \code{\link{oklch_seq}}: Sequential (OKLCH)
-#'   \item \code{\link{oklch_div}}: Diverging (OKLCH)
-#'   \item \code{\link{oklch_qualitative}}: Qualitative (OKLCH)
-#'   \item \code{\link{okpal_from}}: Palette built around a base colour
-#'   \item \code{\link{okpal_contrast}} /
-#'     \code{\link{okpal_contrast_relaxed}}: Palette distant from an
-#'     existing one (strict / relaxed L/C)
-#' }
+#' @section Palettes:
+#' * [okpal_seq()]: sequential
+#' * [okpal_div()]: diverging
+#' * [okpal_multi()]: any number of anchor colours
+#' * [oklch_qualitative()]: evenly spaced hues
 #'
-#' @section Colorblind tools:
-#' \itemize{
-#'   \item \code{\link{cb_safe_nearest}}: Adjust single colour
-#'   \item \code{\link{cb_safe_palette}} /
-#'     \code{\link{cb_safe_palette_relaxed}}: Generate safe palette
-#'     (strict / relaxed L/C for larger \code{n})
-#'   \item \code{\link{cb_adjust}}: Adjust existing palette
-#'   \item \code{\link{cb_check}}: Diagnose palette safety
-#'   \item \code{\link{cb_from}}: CVD-safe variant of
-#'     \code{\link{okpal_from}}
-#'   \item \code{\link{cb_contrast}} /
-#'     \code{\link{cb_contrast_relaxed}}: CVD-safe contrast palette
-#'     (strict / relaxed L/C)
-#' }
+#' @section Colorblind safety:
+#' * [cb_safe_palette()]: generate a safe palette, optionally distant from
+#'   existing colours
+#' * [cb_check()]: diagnose a palette
+#'
+#' @section ggplot2 scales:
+#' * [scale_colour_oklab()], [scale_fill_oklab()]: continuous sequential
+#' * [scale_colour_oklab_div()], [scale_fill_oklab_div()]: continuous
+#'   diverging
+#' * [scale_colour_oklch_d()], [scale_fill_oklch_d()]: discrete, evenly
+#'   spaced hues
+#' * [scale_colour_cb()], [scale_fill_cb()]: discrete, colorblind-safe
+#'
+#' Each `scale_colour_*()` function also has a `scale_color_*()` alias.
 #'
 #' @docType package
 #' @name okpal-package

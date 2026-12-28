@@ -4,25 +4,33 @@
 \alias{oklch_qualitative}
 \title{Generate a qualitative palette in OKLCH space}
 \usage{
-oklch_qualitative(n = 8, L = 0.7, C = 0.15, h_start = 0)
+oklch_qualitative(n = 8L, L = 0.7, C = 0.15, h_start = 0)
 }
 \arguments{
 \item{n}{Number of colours (default 8).}
 
-\item{L}{Lightness (0-1 scale, default 0.7).}
+\item{L}{Lightness, from 0 to 1 (default 0.7).}
 
-\item{C}{Chroma (default 0.15).}
+\item{C}{Chroma, at least 0 (default 0.15).}
 
 \item{h_start}{Starting hue in degrees (default 0).}
 }
 \value{
-Character vector of hex colour strings.
+Character vector of \code{n} hex colour strings.
 }
 \description{
-Creates a set of evenly-spaced hues at fixed lightness and chroma
-in OKLCH space. Because OKLCH is perceptually uniform, the resulting
-colours have consistent visual weight.
+Creates evenly spaced hues at a fixed lightness and chroma, so all
+colours carry a similar visual weight. Where the requested chroma does
+not fit in the sRGB gamut it is reduced for that hue, preserving
+lightness and hue.
+}
+\details{
+The result is not checked for colourblind safety; use
+\code{\link[=cb_safe_palette]{cb_safe_palette()}} for that.
 }
 \examples{
 oklch_qualitative(6)
+}
+\seealso{
+\code{\link[=cb_safe_palette]{cb_safe_palette()}}, \code{\link[=scale_colour_oklch_d]{scale_colour_oklch_d()}}
 }

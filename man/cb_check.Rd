@@ -2,26 +2,53 @@
 % Please edit documentation in R/colorblind.R
 \name{cb_check}
 \alias{cb_check}
-\title{Check colorblind safety of a palette}
+\title{Check the colourblind safety of a palette}
 \usage{
-cb_check(colours, severity = 1, min_dist = 0.05)
+cb_check(
+  colours,
+  severity = 1,
+  min_dist = 0.05,
+  cvd = c("deutan", "protan", "tritan")
+)
 }
 \arguments{
-\item{colours}{Character vector of hex colours.}
+\item{colours}{Character vector of colours, given as hex strings or R
+colour names.}
 
-\item{severity}{CVD severity (0-1, default 1).}
+\item{severity}{CVD severity, from 0 to 1 (default 1, full dichromacy).}
 
-\item{min_dist}{Threshold below which a pair is flagged (default 0.05).}
+\item{min_dist}{Distance below which a pair is flagged as unsafe
+(default 0.05).}
+
+\item{cvd}{CVD types that count towards \code{min_dist} and \code{safe}: any of
+\code{"deutan"}, \code{"protan"} and \code{"tritan"} (default all three). \code{NULL}
+considers normal vision only. Normal vision always counts, and all
+four distances are always reported.}
 }
 \value{
-A data.frame with columns: col_i, col_j, dist_deutan, dist_protan,
-dist_tritan, min_dist, safe.
+A data.frame with one row per pair of colours and columns:
+\itemize{
+\item \code{col_i}, \code{col_j}: the two colours.
+\item \code{dist_normal}, \code{dist_deutan}, \code{dist_protan}, \code{dist_tritan}: OKLAB
+distance under each vision type.
+\item \code{min_dist}: smallest distance over the vision types considered.
+\item \code{safe}: whether that distance reaches the \code{min_dist} threshold.
+}
+
+Distances are rounded to 4 decimals, but \code{safe} is evaluated before
+rounding.
 }
 \description{
-Diagnoses a palette by computing pairwise OKLAB distances after
-deutan, protan, and tritan simulation. Returns a data.frame
-flagging problematic pairs.
+Computes the OKLAB distance between every pair of colours under normal
+vision and under simulated deuteranopia, protanopia and tritanopia, and
+flags pairs that are too close to tell apart.
 }
 \examples{
 cb_check(c("#FF0000", "#00FF00", "#0000FF"))
+
+# Matches the default guarantee of cb_safe_palette()
+cb_check(cb_safe_palette(4), cvd = c("deutan", "protan"))
+}
+\seealso{
+\code{\link[=cb_safe_palette]{cb_safe_palette()}}
 }

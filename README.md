@@ -1,6 +1,6 @@
 # okpal
 
-OKLAB/OKLCH-based perceptual color interpolation and colorblind-safe palette generation for R.
+OKLAB/OKLCH-based perceptual color interpolation and colorblind-safe palettes for R.
 
 Built on [farver](https://github.com/thomasp85/farver) (color space conversion) and [colorspace](https://colorspace.R-Forge.R-project.org/) (CVD simulation).
 
@@ -21,144 +21,104 @@ devtools::install_github("jun-yeong-heo/okpal")
 library(okpal)
 library(ggplot2)
 
-# Sequential gradient (OKLAB interpolation)
+# Palettes are plain hex vectors; inputs can be hex strings or R colour names
+okpal_seq("#1B0A55", "#FDE725", n = 10)
+okpal_div("#2166AC", "#F7F7F7", "#B2182B", n = 11)
+
+# Sequential scale
 ggplot(faithfuld, aes(waiting, eruptions, fill = density)) +
   geom_tile() +
   scale_fill_oklab(low = "#1B0A55", high = "#FDE725")
 
-# Diverging gradient
-ggplot(faithfuld, aes(waiting, eruptions, fill = density)) +
+# Diverging scale: `mid` stays at `midpoint`, even for asymmetric data
+df <- data.frame(x = 1:9, value = -2:6)
+ggplot(df, aes(x, 1, fill = value)) +
   geom_tile() +
-  scale_fill_oklab_div(low = "#2166AC", mid = "#F7F7F7", high = "#B2182B")
+  scale_fill_oklab_div(midpoint = 0)
 
-# Discrete qualitative (OKLCH, even hue spacing)
-ggplot(mpg, aes(displ, hwy, colour = factor(class))) +
+# Colorblind-safe discrete scale
+ggplot(mpg, aes(displ, hwy, colour = class)) +
   geom_point() +
-  scale_colour_oklch_d()
+  scale_colour_cb()
 
-# Preview any palette
-plot_palette(oklab_seq("#1B0A55", "#FDE725", n = 12))
+# Preview any palette, including how it looks under CVD
+pal <- cb_safe_palette(8)
+colorspace::swatchplot(pal, cvd = TRUE)
 ```
 
 ## OKLAB vs OKLCH interpolation
 
-Both spaces are perceptually uniform, but they interpolate differently:
+Palette functions and continuous scales take a `space` argument:
 
-- **OKLAB** interpolates in Cartesian coordinates (L, a, b). This traces a straight line through the colour space. Best for sequential palettes within a similar hue family. Can lose chroma (saturation) when blending distant hues because the straight path may pass near the neutral axis.
-- **OKLCH** interpolates in polar coordinates (L, Chroma, Hue). Chroma is maintained as an independent channel, and hue rotates along the shortest arc. Best for blending across different hues (e.g. red → blue) without the desaturation dip. Produces more vivid mid-tones.
+- **`"oklab"`** (default) interpolates in Cartesian coordinates (L, a, b), a straight line through the colour space. Best within a similar hue family. It can lose chroma when blending distant hues, because the line may pass near the neutral axis.
+- **`"oklch"`** interpolates in polar coordinates (lightness, chroma, hue), with hue following the shortest arc. Best for blending distant hues (e.g. red → blue) with vivid mid-tones. Colours outside the sRGB gamut are mapped back by reducing chroma, which preserves lightness and hue.
 
 ```r
-# Compare: red to blue
-plot_palette(oklab_seq("#FF0000", "#0000FF", 15), main = "OKLAB: red → blue")
-plot_palette(oklch_seq("#FF0000", "#0000FF", 15), main = "OKLCH: red → blue")
-
-# For similar hues, both are similar
-plot_palette(oklab_seq("#1B0A55", "#FDE725", 15), main = "OKLAB: purple → yellow")
-plot_palette(oklch_seq("#1B0A55", "#FDE725", 15), main = "OKLCH: purple → yellow")
+colorspace::swatchplot(
+  OKLAB = okpal_seq("#FF0000", "#0000FF", n = 15, space = "oklab"),
+  OKLCH = okpal_seq("#FF0000", "#0000FF", n = 15, space = "oklch")
+)
 ```
 
-## Heatmap support
+## Colorblind-safe palettes
 
 ```r
-# pheatmap
-library(pheatmap)
+# 8 colours, distinguishable under normal vision, deuteranopia and protanopia
+pal <- cb_safe_palette(8)
+
+# Also protect against tritanopia
+cb_safe_palette(5, cvd = c("deutan", "protan", "tritan"))
+
+# Extend an existing palette with colours that stay distinct from it
+brand <- c("#D55E00", "#0072B2")
+c(brand, cb_safe_palette(3, avoid = brand))
+
+# Diagnose any palette: pairwise OKLAB distances per vision type
+cb_check(c("#FF0000", "#00FF00", "#0000FF"))
+```
+
+`cb_safe_palette()` starts from a single ring of fixed lightness and chroma, and widens the search (up to `L_tol` and `C_tol`) only when `n` colours don't fit. Set `L_tol = 0, C_tol = 0` to stay on the single ring. If the request still cannot be met, it warns and returns the colours it could place.
+
+`cb_check()` considers all three CVD types by default, while `cb_safe_palette()` protects against deutan and protan. Pass the same `cvd` to both when comparing.
+
+## Using with heatmaps
+
+Palettes work directly with heatmap packages:
+
+```r
 mat <- matrix(rnorm(200), 20, 10)
-pheatmap(mat, color = pheatmap_oklab("#1B0A55", "#FDE725"))
-pheatmap(mat, color = pheatmap_oklab_div())
+
+# pheatmap
+pheatmap::pheatmap(mat, color = okpal_seq("#1B0A55", "#FDE725"))
 
 # ComplexHeatmap
-library(ComplexHeatmap)
-col_fn <- cheatmap_oklab(
-  breaks = seq(-3, 3, length.out = 256),
-  low = "#1B0A55", high = "#FDE725"
-)
-Heatmap(mat, col = col_fn)
+col_fn <- circlize::colorRamp2(seq(-3, 3, length.out = 256), okpal_div("#2166AC", "#F7F7F7", "#B2182B"))
+ComplexHeatmap::Heatmap(mat, col = col_fn)
 ```
-
-## Colorblind-safe tools
-
-```r
-# Generate a colorblind-safe qualitative palette
-safe_pal <- cb_safe_palette(4)
-plot_palette(safe_pal)
-
-# Check if an existing palette is safe
-cb_check(c("#FF0000", "#00FF00", "#0000FF"))
-
-# Adjust an unsafe palette
-original <- c("#FF0000", "#00FF00", "#0000FF", "#FF8800")
-adjusted <- cb_adjust(original)
-plot_palette(original, main = "Original")
-plot_palette(adjusted, main = "Adjusted")
-
-# Find nearest safe colour for a single colour
-cb_safe_nearest("#00CC00")
-```
-
-### When the strict ring is full
-
-`cb_safe_palette()` and `cb_contrast()` search a single OKLCH ring at
-fixed lightness and chroma. For large `n` (typically `n >= 6` with
-default `min_dist`) that ring runs out of room and the function warns
-and returns fewer colours. The `*_relaxed` variants progressively
-widen the search along `L` and `C` to fill the request, trading a
-small amount of visual cohesion for completeness:
-
-```r
-# Strict: 5 / 8 with a warning
-cb_safe_palette(8)
-
-# Relaxed: full 8, slightly less uniform in L/C
-cb_safe_palette_relaxed(8, L_tol = 0.15, C_tol = 0.05)
-
-# Same trade-off available for contrast palettes
-existing <- cb_safe_palette(3)
-cb_contrast_relaxed(existing, 3, L_tol = 0.2, C_tol = 0.07)
-```
-
-With `L_tol = 0, C_tol = 0` the relaxed variants are identical to the
-strict ones — backward compatible.
 
 ## Function reference
 
 | Function | Description |
 |---|---|
-| `oklab_seq()` | Sequential palette (OKLAB) |
-| `oklab_div()` | Diverging palette (OKLAB) |
-| `oklab_multi()` | Multi-anchor palette (OKLAB) |
-| `oklch_seq()` | Sequential palette (OKLCH) |
-| `oklch_div()` | Diverging palette (OKLCH) |
-| `oklch_qualitative()` | Qualitative palette (OKLCH) |
-| `okpal_from()` | Palette built around a single base colour |
-| `okpal_contrast()` | New palette maximally distant from an existing one |
-| `scale_colour_oklab()` | ggplot2 continuous sequential scale |
-| `scale_fill_oklab()` | ggplot2 continuous sequential fill |
-| `scale_colour_oklab_div()` | ggplot2 continuous diverging scale |
-| `scale_fill_oklab_div()` | ggplot2 continuous diverging fill |
-| `scale_colour_oklch_d()` | ggplot2 discrete qualitative scale |
-| `scale_fill_oklch_d()` | ggplot2 discrete qualitative fill |
-| `pheatmap_oklab()` | Colour vector for pheatmap (sequential) |
-| `pheatmap_oklab_div()` | Colour vector for pheatmap (diverging) |
-| `cheatmap_oklab()` | colorRamp2 object for ComplexHeatmap (sequential) |
-| `cheatmap_oklab_div()` | colorRamp2 object for ComplexHeatmap (diverging) |
-| `cb_safe_palette()` | Generate colorblind-safe palette |
-| `cb_safe_palette_relaxed()` | Same, with progressive L/C widening for larger `n` |
-| `cb_safe_nearest()` | Find nearest colorblind-safe colour |
-| `cb_adjust()` | Adjust palette for colorblind safety |
-| `cb_check()` | Diagnose palette colorblind safety |
-| `cb_from()` | Colorblind-safe variant of `okpal_from()` |
-| `cb_contrast()` | Colorblind-safe variant of `okpal_contrast()` |
-| `okpal_contrast_relaxed()` / `cb_contrast_relaxed()` | Variants with progressive L/C widening |
-| `plot_palette()` | Preview palette strip |
+| `okpal_seq()` | Sequential palette |
+| `okpal_div()` | Diverging palette |
+| `okpal_multi()` | Palette through any number of anchor colours |
+| `oklch_qualitative()` | Qualitative palette with evenly spaced hues |
+| `cb_safe_palette()` | Generate a colorblind-safe palette, optionally distant from existing colours |
+| `cb_check()` | Diagnose the colorblind safety of a palette |
+| `scale_colour_oklab()` / `scale_fill_oklab()` | ggplot2 continuous sequential scale |
+| `scale_colour_oklab_div()` / `scale_fill_oklab_div()` | ggplot2 continuous diverging scale with `midpoint` |
+| `scale_colour_oklch_d()` / `scale_fill_oklch_d()` | ggplot2 discrete scale with evenly spaced hues |
+| `scale_colour_cb()` / `scale_fill_cb()` | ggplot2 discrete colorblind-safe scale |
+
+Each `scale_colour_*()` function also has a `scale_color_*()` alias.
 
 ## Dependencies
 
 - [farver](https://cran.r-project.org/package=farver) (>= 2.1.0) — OKLAB/OKLCH conversion
 - [colorspace](https://cran.r-project.org/package=colorspace) — CVD simulation
-- [ggplot2](https://cran.r-project.org/package=ggplot2) — scale functions
-- [pheatmap](https://cran.r-project.org/package=pheatmap) — pheatmap helpers (suggested)
-- [ComplexHeatmap](https://bioconductor.org/packages/ComplexHeatmap/) — ComplexHeatmap helpers (suggested)
-- [circlize](https://cran.r-project.org/package=circlize) — required when using `cheatmap_*()` (suggested)
+- [ggplot2](https://cran.r-project.org/package=ggplot2) (>= 3.5.0) — scale functions
+- [scales](https://cran.r-project.org/package=scales) — midpoint rescaling
 
 ## License
 

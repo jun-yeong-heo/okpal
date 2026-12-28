@@ -4,7 +4,7 @@
 \alias{scale_colour_oklch_d}
 \alias{scale_color_oklch_d}
 \alias{scale_fill_oklch_d}
-\title{Discrete qualitative colour/fill scale using OKLCH}
+\title{Discrete qualitative colour and fill scales}
 \usage{
 scale_colour_oklch_d(L = 0.7, C = 0.15, h_start = 0, ...)
 
@@ -13,19 +13,27 @@ scale_color_oklch_d(L = 0.7, C = 0.15, h_start = 0, ...)
 scale_fill_oklch_d(L = 0.7, C = 0.15, h_start = 0, ...)
 }
 \arguments{
-\item{L}{Lightness (0-1, default 0.7).}
+\item{L}{Lightness, from 0 to 1 (default 0.7).}
 
-\item{C}{Chroma (default 0.15).}
+\item{C}{Chroma, at least 0 (default 0.15).}
 
 \item{h_start}{Starting hue in degrees (default 0).}
 
-\item{...}{Additional arguments passed to
-\code{\link[ggplot2:discrete_scale]{ggplot2::discrete_scale()}}.}
+\item{...}{Additional arguments passed to \code{\link[ggplot2:discrete_scale]{ggplot2::discrete_scale()}}.}
 }
 \value{
 A ggplot2 scale object.
 }
 \description{
-Assigns evenly-spaced hues from OKLCH space with consistent
-lightness and chroma.
+Assigns evenly spaced OKLCH hues with consistent lightness and chroma.
+For colourblind-safe colours use \code{\link[=scale_colour_cb]{scale_colour_cb()}}.
+}
+\examples{
+library(ggplot2)
+ggplot(mpg, aes(displ, hwy, colour = class)) +
+  geom_point() +
+  scale_colour_oklch_d()
+}
+\seealso{
+\code{\link[=oklch_qualitative]{oklch_qualitative()}}
 }

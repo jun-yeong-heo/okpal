@@ -4,46 +4,45 @@
 \name{okpal-package}
 \alias{okpal}
 \alias{okpal-package}
-\title{okpal: OKLAB/OKLCH-Based Perceptual Color Interpolation and
-Colorblind-Safe Palette Generation}
+\title{okpal: OKLAB/OKLCH Perceptual Color Interpolation and Colorblind-Safe
+Palettes}
 \description{
-Attempt to provide perceptually uniform color gradients by interpolating
-in OKLAB/OKLCH color spaces via the farver package. Includes tools for
-colorblind-safe palette generation, adjustment, and checking via
-colorspace CVD simulation. Provides scale functions for ggplot2,
-pheatmap, and ComplexHeatmap.
+Provides perceptually uniform color gradients by interpolating in OKLAB
+and OKLCH color spaces via farver, tools for generating and diagnosing
+colorblind-safe palettes using CVD simulation from colorspace, and
+ready-to-use scales for ggplot2.
 }
-\section{Palette generation}{
+\section{Palettes}{
 
 \itemize{
-\item \code{\link{oklab_seq}}: Sequential (OKLAB)
-\item \code{\link{oklab_div}}: Diverging (OKLAB)
-\item \code{\link{oklab_multi}}: Multi-anchor (OKLAB)
-\item \code{\link{oklch_seq}}: Sequential (OKLCH)
-\item \code{\link{oklch_div}}: Diverging (OKLCH)
-\item \code{\link{oklch_qualitative}}: Qualitative (OKLCH)
-\item \code{\link{okpal_from}}: Palette built around a base colour
-\item \code{\link{okpal_contrast}} /
-\code{\link{okpal_contrast_relaxed}}: Palette distant from an
-existing one (strict / relaxed L/C)
+\item 
+\item 
+\item \code{\link[=okpal_multi]{okpal_multi()}}: any number of anchor colours
+\item \code{\link[=oklch_qualitative]{oklch_qualitative()}}: evenly spaced hues
 }
 }
 
-\section{Colorblind tools}{
+\section{Colorblind safety}{
 
 \itemize{
-\item \code{\link{cb_safe_nearest}}: Adjust single colour
-\item \code{\link{cb_safe_palette}} /
-\code{\link{cb_safe_palette_relaxed}}: Generate safe palette
-(strict / relaxed L/C for larger \code{n})
-\item \code{\link{cb_adjust}}: Adjust existing palette
-\item \code{\link{cb_check}}: Diagnose palette safety
-\item \code{\link{cb_from}}: CVD-safe variant of
-\code{\link{okpal_from}}
-\item \code{\link{cb_contrast}} /
-\code{\link{cb_contrast_relaxed}}: CVD-safe contrast palette
-(strict / relaxed L/C)
+\item \code{\link[=cb_safe_palette]{cb_safe_palette()}}: generate a safe palette, optionally distant from
+existing colours
+\item \code{\link[=cb_check]{cb_check()}}: diagnose a palette
 }
+}
+
+\section{ggplot2 scales}{
+
+\itemize{
+\item \code{\link[=scale_colour_oklab]{scale_colour_oklab()}}, \code{\link[=scale_fill_oklab]{scale_fill_oklab()}}: continuous sequential
+\item \code{\link[=scale_colour_oklab_div]{scale_colour_oklab_div()}}, \code{\link[=scale_fill_oklab_div]{scale_fill_oklab_div()}}: continuous
+diverging
+\item \code{\link[=scale_colour_oklch_d]{scale_colour_oklch_d()}}, \code{\link[=scale_fill_oklch_d]{scale_fill_oklch_d()}}: discrete, evenly
+spaced hues
+\item \code{\link[=scale_colour_cb]{scale_colour_cb()}}, \code{\link[=scale_fill_cb]{scale_fill_cb()}}: discrete, colorblind-safe
+}
+
+Each \verb{scale_colour_*()} function also has a \verb{scale_color_*()} alias.
 }
 
 \seealso{
@@ -56,5 +55,10 @@ Useful links:
 }
 \author{
 \strong{Maintainer}: Jun-yeong Heo \email{fleatinum@gmail.com}
+
+Authors:
+\itemize{
+  \item Jun-yeong Heo \email{fleatinum@gmail.com}
+}
 
 }

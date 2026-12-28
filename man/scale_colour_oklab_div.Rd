@@ -4,52 +4,78 @@
 \alias{scale_colour_oklab_div}
 \alias{scale_color_oklab_div}
 \alias{scale_fill_oklab_div}
-\title{Continuous diverging colour/fill scale using OKLAB interpolation}
+\title{Continuous diverging colour and fill scales}
 \usage{
 scale_colour_oklab_div(
   low = "#2166AC",
   mid = "#F7F7F7",
   high = "#B2182B",
-  n = 256,
+  midpoint = 0,
+  n = 256L,
   space = c("oklab", "oklch"),
-  ...
+  ...,
+  rescaler = NULL
 )
 
 scale_color_oklab_div(
   low = "#2166AC",
   mid = "#F7F7F7",
   high = "#B2182B",
-  n = 256,
+  midpoint = 0,
+  n = 256L,
   space = c("oklab", "oklch"),
-  ...
+  ...,
+  rescaler = NULL
 )
 
 scale_fill_oklab_div(
   low = "#2166AC",
   mid = "#F7F7F7",
   high = "#B2182B",
-  n = 256,
+  midpoint = 0,
+  n = 256L,
   space = c("oklab", "oklch"),
-  ...
+  ...,
+  rescaler = NULL
 )
 }
 \arguments{
-\item{low}{Hex colour for the low end.}
+\item{low}{Colour for the low end. A hex string or R colour name.}
 
-\item{mid}{Hex colour for the midpoint (default white).}
+\item{mid}{Colour for the midpoint. A hex string or R colour name.}
 
-\item{high}{Hex colour for the high end.}
+\item{high}{Colour for the high end. A hex string or R colour name.}
 
-\item{n}{Number of colours for the internal ramp (default 256).}
+\item{midpoint}{Data value shown in the \code{mid} colour (default 0). If the
+scale has a transformation, give the value after transformation.
+\code{NULL} places \code{mid} at the centre of the scale limits.}
 
-\item{space}{Interpolation space: "oklab" (default) or "oklch".}
+\item{n}{Number of colours in the internal ramp (default 256).}
+
+\item{space}{Interpolation space: \code{"oklab"} (default) or \code{"oklch"}.}
 
 \item{...}{Additional arguments passed to
-\code{\link[ggplot2:scale_colour_gradientn]{ggplot2::scale_colour_gradientn()}}.}
+\code{\link[ggplot2:scale_colour_gradientn]{ggplot2::scale_colour_gradientn()}} or
+\code{\link[ggplot2:scale_fill_gradientn]{ggplot2::scale_fill_gradientn()}}.}
+
+\item{rescaler}{Optional rescaling function, as in
+\code{\link[ggplot2:continuous_scale]{ggplot2::continuous_scale()}}. Overrides \code{midpoint} when given.}
 }
 \value{
 A ggplot2 scale object.
 }
 \description{
-Continuous diverging colour/fill scale using OKLAB interpolation
+Like \code{\link[ggplot2:scale_colour_gradient2]{ggplot2::scale_colour_gradient2()}}, but interpolating in OKLAB or
+OKLCH space. The \code{mid} colour is placed at \code{midpoint} even when the
+data are not symmetric around it.
+}
+\examples{
+library(ggplot2)
+df <- data.frame(x = 1:9, value = -2:6)
+ggplot(df, aes(x, 1, fill = value)) +
+  geom_tile() +
+  scale_fill_oklab_div(midpoint = 0)
+}
+\seealso{
+\code{\link[=okpal_div]{okpal_div()}}
 }

@@ -4,12 +4,12 @@
 \alias{scale_colour_oklab}
 \alias{scale_color_oklab}
 \alias{scale_fill_oklab}
-\title{Continuous sequential colour/fill scale using OKLAB interpolation}
+\title{Continuous sequential colour and fill scales}
 \usage{
 scale_colour_oklab(
   low = "#132B43",
   high = "#56B1F7",
-  n = 256,
+  n = 256L,
   space = c("oklab", "oklch"),
   ...
 )
@@ -17,7 +17,7 @@ scale_colour_oklab(
 scale_color_oklab(
   low = "#132B43",
   high = "#56B1F7",
-  n = 256,
+  n = 256L,
   space = c("oklab", "oklch"),
   ...
 )
@@ -25,33 +25,37 @@ scale_color_oklab(
 scale_fill_oklab(
   low = "#132B43",
   high = "#56B1F7",
-  n = 256,
+  n = 256L,
   space = c("oklab", "oklch"),
   ...
 )
 }
 \arguments{
-\item{low}{Hex colour for the low end (default "#132B43").}
+\item{low}{Colour for the low end. A hex string or R colour name.}
 
-\item{high}{Hex colour for the high end (default "#56B1F7").}
+\item{high}{Colour for the high end. A hex string or R colour name.}
 
-\item{n}{Number of colours for the internal ramp (default 256).}
+\item{n}{Number of colours in the internal ramp (default 256).}
 
-\item{space}{Interpolation space: "oklab" (default) or "oklch".}
+\item{space}{Interpolation space: \code{"oklab"} (default) or \code{"oklch"}.}
 
 \item{...}{Additional arguments passed to
-\code{\link[ggplot2:scale_colour_gradientn]{ggplot2::scale_colour_gradientn()}}.}
+\code{\link[ggplot2:scale_colour_gradientn]{ggplot2::scale_colour_gradientn()}} or
+\code{\link[ggplot2:scale_fill_gradientn]{ggplot2::scale_fill_gradientn()}}.}
 }
 \value{
 A ggplot2 scale object.
 }
 \description{
-Drop-in replacement for \code{\link[ggplot2:scale_colour_gradient]{ggplot2::scale_colour_gradient()}} that
-interpolates in OKLAB space instead of RGB.
+Drop-in replacements for \code{\link[ggplot2:scale_colour_gradient]{ggplot2::scale_colour_gradient()}} that
+interpolate in OKLAB or OKLCH space.
 }
 \examples{
 library(ggplot2)
 ggplot(faithfuld, aes(waiting, eruptions, fill = density)) +
   geom_tile() +
   scale_fill_oklab(low = "#1B0A55", high = "#FDE725")
+}
+\seealso{
+\code{\link[=okpal_seq]{okpal_seq()}}
 }

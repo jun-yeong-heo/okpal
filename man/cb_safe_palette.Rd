@@ -2,47 +2,78 @@
 % Please edit documentation in R/colorblind.R
 \name{cb_safe_palette}
 \alias{cb_safe_palette}
-\title{Generate a colorblind-safe qualitative palette}
+\title{Generate a colourblind-safe qualitative palette}
 \usage{
-cb_safe_palette(n = 8, L = 0.7, C = 0.15, severity = 1, min_dist = 0.05)
+cb_safe_palette(
+  n = 8L,
+  L = NULL,
+  C = NULL,
+  severity = 1,
+  min_dist = 0.05,
+  L_tol = 0.15,
+  C_tol = 0.06,
+  tol_steps = 5L,
+  cvd = c("deutan", "protan"),
+  avoid = NULL
+)
 }
 \arguments{
-\item{n}{Number of colours (default 8, max ~12 for reliable results).}
+\item{n}{Number of colours (default 8).}
 
-\item{L}{Lightness (0-1, default 0.7).}
+\item{L}{Target lightness, from 0 to 1. \code{NULL} (default) uses 0.7, or
+the median lightness of \code{avoid} when that is given.}
 
-\item{C}{Chroma (default 0.15).}
+\item{C}{Target chroma, at least 0. \code{NULL} (default) uses 0.15, or the
+median chroma of \code{avoid} when that is given.}
 
-\item{severity}{CVD severity (0-1, default 1).}
+\item{severity}{CVD severity, from 0 to 1 (default 1, full dichromacy).}
 
-\item{min_dist}{Minimum OKLAB distance between any simulated pair
-(default 0.05).}
+\item{min_dist}{Minimum OKLAB distance between any two colours, under
+every vision type considered (default 0.05).}
+
+\item{L_tol}{Maximum lightness deviation from \code{L} (default 0.15).}
+
+\item{C_tol}{Maximum chroma deviation from \code{C} (default 0.06).}
+
+\item{tol_steps}{Number of search steps, the first being the single
+ring (default 5).}
+
+\item{cvd}{CVD types to protect against: any of \code{"deutan"}, \code{"protan"}
+and \code{"tritan"}. \code{NULL} considers normal vision only.}
+
+\item{avoid}{Optional character vector of existing colours. New colours
+also keep at least \code{min_dist} from these. They are not included in
+the result.}
 }
 \value{
-Character vector of hex colour strings.
+Character vector of hex colour strings. If fewer than \code{n}
+colours fit, those found are returned with a warning.
 }
 \description{
-Creates an n-colour palette in OKLCH space where all pairs remain
-distinguishable under deuteranopia and protanopia simulation.
-Colours are placed by maximising minimum pairwise OKLAB distance
-after CVD simulation.
+Picks \code{n} colours that stay distinguishable under normal vision and
+under each requested type of simulated colour vision deficiency (CVD).
+Colours are chosen greedily: each one maximises the smallest OKLAB
+distance to those already chosen.
 }
-\section{Limitations}{
-
-Candidates are sampled from a single ring at fixed \code{L}/\code{C}
-and only the hue is varied. As \code{n} grows the ring becomes
-crowded under CVD simulation; beyond a certain point no hue is far
-enough from every previously placed colour. The function then warns
-and returns fewer than \code{n} colours. With defaults this typically
-starts to fail around \code{n = 5}-\code{6}.
-Use \code{\link{cb_safe_palette_relaxed}} to widen the L/C search
-space and trade a small amount of cohesion for completeness.
+\details{
+The search starts on a single OKLCH ring at lightness \code{L} and chroma
+\code{C}. If \code{n} colours do not fit, it widens step by step up to
+\code{L_tol} and \code{C_tol} away from that ring, and stops at the first step
+that fits. Small palettes therefore keep a uniform lightness and
+chroma, and only larger ones trade some uniformity for separation. Set
+\verb{L_tol = 0, C_tol = 0} to stay on the single ring.
 }
-
 \examples{
-cb_safe_palette(6)
-plot_palette(cb_safe_palette(8))
+cb_safe_palette(8)
+
+# Protect against all three types of CVD
+cb_safe_palette(5, cvd = c("deutan", "protan", "tritan"))
+
+# Extend an existing palette
+brand <- c("#D55E00", "#0072B2")
+c(brand, cb_safe_palette(3, avoid = brand))
 }
 \seealso{
-\code{\link[=cb_safe_palette_relaxed]{cb_safe_palette_relaxed()}}
+\code{\link[=cb_check]{cb_check()}} to diagnose a palette, \code{\link[=scale_colour_cb]{scale_colour_cb()}} for
+use with ggplot2.
 }

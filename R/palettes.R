@@ -1,97 +1,104 @@
-#' Generate a sequential palette via OKLAB interpolation
+#' Generate a sequential palette
 #'
-#' Interpolates between two colours in OKLAB space, producing perceptually
-#' uniform gradients without the muddy mid-tones of RGB interpolation.
+#' Interpolates between two colours in a perceptually uniform space,
+#' avoiding the muddy mid-tones of RGB interpolation.
 #'
-#' @param low Hex colour string for the low end.
-#' @param high Hex colour string for the high end.
-#' @param n Number of colours to generate (default 256).
-#' @return Character vector of hex colour strings.
+#' @section Choosing a space:
+#' * `"oklab"` follows a straight line through the colour space. It is the
+#'   safest choice, but can lose chroma when blending distant hues.
+#' * `"oklch"` interpolates chroma and hue separately, with hue following
+#'   the shortest arc. Transitions between distant hues stay vivid. Colours
+#'   outside the sRGB gamut are mapped back by reducing chroma, which
+#'   preserves lightness and hue.
+#'
+#' @param low Colour for the low end. A hex string or R colour name.
+#' @param high Colour for the high end. A hex string or R colour name.
+#' @param n Number of colours to generate (default 256). Both ends are
+#'   always included when `n >= 2`; `n = 1` returns the first colour.
+#' @param space Interpolation space: `"oklab"` (default) or `"oklch"`.
+#' @return Character vector of `n` hex colour strings.
+#' @seealso [okpal_div()], [okpal_multi()], [scale_colour_oklab()]
 #' @export
 #' @examples
-#' oklab_seq("#1B0A55", "#FDE725", n = 10)
-oklab_seq <- function(low, high, n = 256) {
-  .check_hex(low, "low"); .check_hex(high, "high")
-  interp_oklab(low, high, n)
+#' okpal_seq("#1B0A55", "#FDE725", n = 10)
+#' okpal_seq("navy", "gold", n = 5)
+#'
+#' # OKLCH keeps the transition between distant hues vivid
+#' okpal_seq("#FF0000", "#0000FF", n = 10, space = "oklch")
+okpal_seq <- function(low, high, n = 256L, space = c("oklab", "oklch")) {
+  .check_colours(low, "low", max_len = 1L)
+  .check_colours(high, "high", max_len = 1L)
+  n <- .check_n(n)
+  space <- match.arg(space)
+  .interp_multi(c(low, high), n = n, space = space)
 }
 
-#' Generate a diverging palette via OKLAB interpolation
+#' Generate a diverging palette
 #'
-#' Interpolates low -> mid and mid -> high separately in OKLAB space,
-#' then joins them.
+#' Interpolates from `low` through `mid` to `high`. The two halves are
+#' symmetric, and for odd `n` the central colour is exactly `mid`.
 #'
-#' @param low Hex colour string for the low end.
-#' @param mid Hex colour string for the midpoint.
-#' @param high Hex colour string for the high end.
-#' @param n Number of colours to generate (default 256).
-#' @return Character vector of hex colour strings.
+#' @inheritParams okpal_seq
+#' @param mid Colour for the midpoint. A hex string or R colour name.
+#' @inherit okpal_seq return
+#' @inheritSection okpal_seq Choosing a space
+#' @seealso [okpal_seq()], [okpal_multi()], [scale_colour_oklab_div()]
 #' @export
 #' @examples
-#' oklab_div("#2166AC", "#F7F7F7", "#B2182B", n = 11)
-oklab_div <- function(low, mid, high, n = 256) {
-  .check_hex(low, "low"); .check_hex(mid, "mid"); .check_hex(high, "high")
-  interp_multi(c(low, mid, high), n, space = "oklab")
+#' okpal_div("#2166AC", "#F7F7F7", "#B2182B", n = 11)
+okpal_div <- function(low, mid, high, n = 256L, space = c("oklab", "oklch")) {
+  .check_colours(low, "low", max_len = 1L)
+  .check_colours(mid, "mid", max_len = 1L)
+  .check_colours(high, "high", max_len = 1L)
+  n <- .check_n(n)
+  space <- match.arg(space)
+  .interp_multi(c(low, mid, high), n = n, space = space)
 }
 
-#' Generate a multi-anchor palette via OKLAB interpolation
+#' Generate a multi-anchor palette
 #'
-#' Interpolates through an arbitrary number of anchor colours in OKLAB space.
+#' Interpolates through any number of evenly spaced anchor colours.
 #'
-#' @param colours Character vector of hex colour strings (at least 2).
-#' @param n Number of colours to generate (default 256).
-#' @return Character vector of hex colour strings.
+#' @inheritParams okpal_seq
+#' @param colours Character vector of at least two colours, given as hex
+#'   strings or R colour names.
+#' @inherit okpal_seq return
+#' @inheritSection okpal_seq Choosing a space
+#' @seealso [okpal_seq()], [okpal_div()]
 #' @export
 #' @examples
-#' oklab_multi(c("#440154", "#21918C", "#FDE725"), n = 15)
-oklab_multi <- function(colours, n = 256) {
-  .check_hex(colours, "colours")
-  interp_multi(colours, n, space = "oklab")
-}
-
-#' Generate a sequential palette via OKLCH interpolation
-#'
-#' Interpolates between two colours in OKLCH space. Unlike OKLAB, this
-#' preserves chroma through the interpolation path and rotates hue along
-#' the shortest arc, producing more vivid transitions between different hues.
-#'
-#' @inheritParams oklab_seq
-#' @return Character vector of hex colour strings.
-#' @export
-#' @examples
-#' oklch_seq("#FF0000", "#0000FF", n = 10)
-oklch_seq <- function(low, high, n = 256) {
-  .check_hex(low, "low"); .check_hex(high, "high")
-  interp_oklch(low, high, n)
-}
-
-#' Generate a diverging palette via OKLCH interpolation
-#'
-#' @inheritParams oklab_div
-#' @return Character vector of hex colour strings.
-#' @export
-#' @examples
-#' oklch_div("#2166AC", "#F7F7F7", "#B2182B", n = 11)
-oklch_div <- function(low, mid, high, n = 256) {
-  .check_hex(low, "low"); .check_hex(mid, "mid"); .check_hex(high, "high")
-  interp_multi(c(low, mid, high), n, space = "oklch")
+#' okpal_multi(c("#440154", "#21918C", "#FDE725"), n = 15)
+okpal_multi <- function(colours, n = 256L, space = c("oklab", "oklch")) {
+  .check_colours(colours, "colours", min_len = 2L)
+  n <- .check_n(n)
+  space <- match.arg(space)
+  .interp_multi(colours, n = n, space = space)
 }
 
 #' Generate a qualitative palette in OKLCH space
 #'
-#' Creates a set of evenly-spaced hues at fixed lightness and chroma
-#' in OKLCH space. Because OKLCH is perceptually uniform, the resulting
-#' colours have consistent visual weight.
+#' Creates evenly spaced hues at a fixed lightness and chroma, so all
+#' colours carry a similar visual weight. Where the requested chroma does
+#' not fit in the sRGB gamut it is reduced for that hue, preserving
+#' lightness and hue.
+#'
+#' The result is not checked for colourblind safety; use
+#' [cb_safe_palette()] for that.
 #'
 #' @param n Number of colours (default 8).
-#' @param L Lightness (0-1 scale, default 0.7).
-#' @param C Chroma (default 0.15).
+#' @param L Lightness, from 0 to 1 (default 0.7).
+#' @param C Chroma, at least 0 (default 0.15).
 #' @param h_start Starting hue in degrees (default 0).
-#' @return Character vector of hex colour strings.
+#' @return Character vector of `n` hex colour strings.
+#' @seealso [cb_safe_palette()], [scale_colour_oklch_d()]
 #' @export
 #' @examples
 #' oklch_qualitative(6)
-oklch_qualitative <- function(n = 8, L = 0.7, C = 0.15, h_start = 0) {
-  hues <- (h_start + seq(0, 360, length.out = n + 1)[seq_len(n)]) %% 360
-  mat <- cbind(l = rep(L, n), c = rep(C, n), h = hues)
-  farver::encode_colour(mat, from = "oklch")
+oklch_qualitative <- function(n = 8L, L = 0.7, C = 0.15, h_start = 0) {
+  n <- .check_n(n)
+  .check_scalar_range(L, "L", 0, 1)
+  .check_scalar_range(C, "C", 0)
+  .check_scalar_range(h_start, "h_start")
+  hues <- (h_start + seq(0, 360, length.out = n + 1L)[seq_len(n)]) %% 360
+  .encode_oklch_gamut(cbind(l = rep(L, n), c = rep(C, n), h = hues))
 }
